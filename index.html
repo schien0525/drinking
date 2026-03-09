@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>喝酒遊戲 App - 派對撲克牌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800&family=Klee+One:wght@600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-shape bg-shape-a"></div>
+  <div class="bg-shape bg-shape-b"></div>
+  <div id="outcomeFx" class="outcome-fx hidden" aria-live="assertive">
+    <div id="outcomeFxText" class="outcome-fx-text"></div>
+  </div>
+
+  <main class="app">
+    <header class="hero">
+      <p class="eyebrow">Party Card Game</p>
+      <h1>撲克牌喝酒遊戲</h1>
+      <p class="subtitle">酒宮格 + 射龍門 + King's Cup + 挑選賽馬</p>
+    </header>
+
+    <section id="homeSection" class="panel setup-panel">
+      <h2>選擇遊戲</h2>
+      <div class="field-grid single-field-grid">
+        <label class="field">
+          <span>遊戲模式</span>
+          <select id="gameSelect">
+            <option value="dragon" selected>酒宮格</option>
+            <option value="shoot">射龍門</option>
+            <option value="kings-cup">King's Cup</option>
+            <option value="horse-race">挑選賽馬</option>
+            <option value="coming-soon-2">真心話炸彈（即將推出）</option>
+          </select>
+        </label>
+      </div>
+      <p class="setup-desc-title">遊戲敘述</p>
+      <p id="setupHint" class="hint setup-description"></p>
+      <button id="enterGameBtn" class="btn btn-primary">進入遊戲</button>
+    </section>
+
+    <section id="gameSection" class="panel game-panel hidden">
+      <div class="game-top-row">
+        <div>
+          <h2 id="gameTitle">酒宮格</h2>
+          <p id="ruleText" class="rule-text game-rule-inline"></p>
+        </div>
+        <div class="game-top-actions">
+          <button id="toggleSettingsBtn" class="btn btn-ghost settings-toggle-btn" aria-expanded="false">⚙ 遊戲設定</button>
+          <button id="backHomeBtn" class="btn">回首頁</button>
+          <button id="restartBtn" class="btn">重新開始</button>
+        </div>
+      </div>
+
+      <div id="gameSettingsPanel" class="panel game-settings-panel hidden">
+        <h3>遊戲設定</h3>
+        <div class="field-grid">
+          <label id="deckCountField" class="field">
+            <span>幾副牌</span>
+            <select id="deckCountSelect"></select>
+          </label>
+
+          <label id="gridSizeField" class="field">
+            <span>牌堆尺寸</span>
+            <select id="gridSizeSelect"></select>
+          </label>
+
+          <label class="field">
+            <span>玩法模式</span>
+            <input id="modeText" type="text" value="單局連續模式" disabled />
+          </label>
+
+          <label id="hideLockedField" class="field checkbox-field">
+            <span>封鎖牌堆顯示</span>
+            <div class="switch-row">
+              <label class="switch" for="hideLockedToggle">
+                <input id="hideLockedToggle" type="checkbox" checked />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </label>
+              <span id="hideLockedStatus">ON</span>
+            </div>
+          </label>
+        </div>
+        <button id="applySettingsBtn" class="btn btn-primary">套用設定並開局</button>
+      </div>
+
+      <p id="gameHint" class="hint">先點宮格中的一疊牌，該牌下方會出現「比它大 / 比它小」。</p>
+
+      <div id="grid" class="grid"></div>
+
+      <div class="result-box">
+        <p id="resultText">等待玩家操作...</p>
+      </div>
+
+      <div class="deck-info">
+        <p id="deckRemainText"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
