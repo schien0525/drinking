@@ -894,8 +894,8 @@ function renderDragonGrid() {
 				makeDragonGuess("lower", index);
 			});
 
-			actions.appendChild(higherBtn);
 			actions.appendChild(lowerBtn);
+			actions.appendChild(higherBtn);
 			pileEl.appendChild(actions);
 		}
 
@@ -1528,11 +1528,11 @@ function renderShootBoard(withAnimation = false) {
 		redealBtn.addEventListener("click", () => initShootGame());
 		actionWrap.appendChild(redealBtn);
 	} else if (choiceType === "size") {
-		actionWrap.appendChild(createShootActionButton(t("high"), () => resolveShootAction("higher")));
 		actionWrap.appendChild(createShootActionButton(t("low"), () => resolveShootAction("lower")));
+		actionWrap.appendChild(createShootActionButton(t("high"), () => resolveShootAction("higher")));
 	} else {
-		actionWrap.appendChild(createShootActionButton(t("play"), () => resolveShootAction("play"), true));
 		actionWrap.appendChild(createShootActionButton(t("surrender"), () => resolveShootAction("pass")));
+		actionWrap.appendChild(createShootActionButton(t("play"), () => resolveShootAction("play"), true));
 	}
 
 	centerWrap.appendChild(centerCardWrap);
