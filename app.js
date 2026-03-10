@@ -1,8 +1,10 @@
 const gameSelect = document.getElementById("gameSelect");
 const deckCountSelect = document.getElementById("deckCountSelect");
 const gridSizeSelect = document.getElementById("gridSizeSelect");
+const diceCountSelect = document.getElementById("diceCountSelect");
 const deckCountField = document.getElementById("deckCountField");
 const gridSizeField = document.getElementById("gridSizeField");
+const diceCountField = document.getElementById("diceCountField");
 const hideLockedField = document.getElementById("hideLockedField");
 const hideLockedToggle = document.getElementById("hideLockedToggle");
 const hideLockedStatus = document.getElementById("hideLockedStatus");
@@ -11,7 +13,9 @@ const enterGameBtn = document.getElementById("enterGameBtn");
 const applySettingsBtn = document.getElementById("applySettingsBtn");
 const backHomeBtn = document.getElementById("backHomeBtn");
 const toggleSettingsBtn = document.getElementById("toggleSettingsBtn");
+const languageSelect = document.getElementById("languageSelect");
 const setupHint = document.getElementById("setupHint");
+const setupDescTitle = document.querySelector(".setup-desc-title");
 
 const homeSection = document.getElementById("homeSection");
 const gameSection = document.getElementById("gameSection");
@@ -49,8 +53,8 @@ const GAME_CONFIG = {
 	},
 	shoot: {
 		displayName: "射龍門",
-		homeDescription: "先發左右牌，再決定玩、PASS 或比大小；中間翻牌後可能過關、猜錯或撞柱。",
-		hint: "翻開左右兩張牌後，在中間選「玩 / PASS」或「比大 / 比小」。",
+		homeDescription: "先發左右牌，再決定玩、投降或猜大/小；中間翻牌後可能過關、猜錯或撞柱。",
+		hint: "翻開左右兩張牌後，在中間選「玩 / 投降」或「大 / 小」。",
 		modeText: "單局連續模式",
 		deckOptions: [1, 2, 3],
 		gridSizeOptions: [],
@@ -77,6 +81,17 @@ const GAME_CONFIG = {
 		supportsHideLockedOption: false,
 		available: true
 	},
+	"dice": {
+		displayName: "骰子派對",
+		homeDescription: "只玩骰子！在設定中選擇 1 到 30 顆，按重新開始就會搖骰重擲。",
+		hint: "按『重新開始』重擲所有骰子。",
+		modeText: "純骰子模式",
+		deckOptions: [1],
+		gridSizeOptions: [],
+		diceCountOptions: Array.from({ length: 30 }, (_, i) => i + 1),
+		supportsHideLockedOption: false,
+		available: true
+	},
 	"coming-soon-2": {
 		displayName: "真心話炸彈",
 		homeDescription: "此模式正在製作中，會加入更多互動題目與懲罰機制。",
@@ -89,10 +104,243 @@ const GAME_CONFIG = {
 	}
 };
 
+const GAME_CONFIG_EN = {
+	dragon: {
+		displayName: "Dragon Grid",
+		homeDescription: "Pick a pile and guess whether the next card is higher or lower. Wrong guesses or ties lock piles until all piles are locked.",
+		hint: "Pick a pile first, then choose Higher or Lower.",
+		modeText: "Single-round mode"
+	},
+	shoot: {
+		displayName: "Shoot the Gate",
+		homeDescription: "Reveal left and right cards, then choose Play/Surrender or High/Low before flipping the middle card.",
+		hint: "After left and right cards are shown, choose Play/Surrender or High/Low.",
+		modeText: "Single-round mode"
+	},
+	"kings-cup": {
+		displayName: "King's Cup",
+		homeDescription: "Draw cards around the cup. Each rank has a drinking rule. The game ends on the 4th King.",
+		hint: "Tap any card around the cup to draw and follow the rule.",
+		modeText: "Turn-based draw mode"
+	},
+	"horse-race": {
+		displayName: "Horse Race",
+		homeDescription: "Use the 4 Kings as horses. Flip cards to move matching suits. Gates can push horses back.",
+		hint: "Press 'Flip Next Card' to move matching suit horses. Passing gates may trigger setbacks.",
+		modeText: "Live race mode"
+	},
+	dice: {
+		displayName: "Dice Party",
+		homeDescription: "Dice-only mode. Choose 1 to 30 dice, then reroll as needed.",
+		hint: "Tap dice to keep. Use the dice controls to reroll or remove.",
+		modeText: "Dice-only mode"
+	},
+	"coming-soon-2": {
+		displayName: "Truth Bomb",
+		homeDescription: "This mode is under development and will include interactive prompts and penalties.",
+		hint: "This mode is not available yet.",
+		modeText: "Coming soon"
+	}
+};
+
+const I18N = {
+	zh: {
+		languageLabel: "語言",
+		title: "喝酒遊戲 App",
+		eyebrow: "Party Game",
+		h1: "喝酒遊戲",
+		subtitle: "派對遊戲合集",
+		homeTitle: "選擇遊戲",
+		modeLabel: "遊戲模式",
+		placeholderGame: "請選擇遊戲",
+		descTitle: "遊戲敘述",
+		enterGame: "進入遊戲",
+		settings: "遊戲設定",
+		closeSettings: "關閉設定",
+		backHome: "回首頁",
+		restart: "重新開始",
+		settingsTitle: "遊戲設定",
+		deckLabel: "幾副牌",
+		gridLabel: "牌堆尺寸",
+		diceLabel: "骰子數量",
+		modeTextLabel: "玩法模式",
+		hideLockedLabel: "封鎖牌堆顯示",
+		applyAndStart: "套用設定並開局",
+		waiting: "等待玩家操作...",
+		unavailableExtra: "此模式尚未開放，請先選其他遊戲。",
+		diceRule: "規則：點骰子可保留；按骰子區旁的『擲骰子』只重擲剩餘骰子，『移除已保留』可移除已選骰子。",
+		rollDice: "擲骰子",
+		removeKept: "移除已保留",
+		diceStats: "點數統計",
+		totalPoints: "總點數",
+		faceCol: "點數",
+		countCol: "數量",
+		removeCol: "移除",
+		removeBtn: "移除",
+		statsPending: "擲骰中，統計將在結束後更新",
+		diceUnit: "顆",
+		noDicePool: "目前沒有骰子，請按『重新開始』建立新骰池。",
+		noRemainingReroll: "沒有剩餘骰子可重擲。",
+		rerolling: "重擲中...（剩餘 {count} 顆，{cycles} 次）",
+		removeKeptHint: "請先點選要移除的骰子（保留狀態）。",
+		needKeepOne: "至少要保留 1 顆骰子在場上。",
+		removedKept: "已移除 {count} 顆骰子。",
+		noValueToRemove: "{value} 點目前沒有骰子可移除。",
+		removedValueAll: "已移除 {value} 點骰子 {count} 顆，場上已無骰子。請按『重新開始』重建骰池。",
+		removedValue: "已移除 {value} 點骰子 {count} 顆。",
+		diceOverview: "骰子總數：{all} 顆｜剩餘可重擲：{remain} 顆｜已保留：{kept} 顆",
+		cardsOverview: "牌堆剩餘：{remain} 張（使用 {decks} 副牌）",
+		dragonPile: "牌堆 {index}",
+		dragonCount: "目前張數: {count}",
+		baseCard: "基準牌",
+		yourCard: "你的牌",
+		dragonBig: "大",
+		dragonSmall: "小",
+		dragonNeedMoreDeck: "牌不夠開 {size}x{size} 牌堆，請增加副數。",
+		dragonStart: "遊戲開始，先選一疊再猜大小。",
+		dragonPickPileFirst: "請先選一疊牌。",
+		dragonPileUnavailable: "這疊牌不能再猜，請換一疊。",
+		dragonDeckEmpty: "牌堆已空，本局結束。",
+		dragonWin: "猜對！基準牌 {base}，翻到 {drawn}。你不用喝。",
+		dragonTie: "撞柱！基準牌 {base}，翻到 {drawn}。喝 {drinks} 杯（加倍）並封鎖這疊。",
+		dragonLose: "猜錯！基準牌 {base}，翻到 {drawn}。喝 {drinks} 杯並封鎖這疊。",
+		dragonAllLocked: "所有牌堆都封鎖了，本局結束。按『重新開始』可再來一局。",
+		shootNeedDeck: "牌不夠開局，請增加副數。",
+		shootStart: "射龍門開始，請先選擇『玩 / 投降』或『大 / 小』。",
+		shootNoPair: "牌不足以再發頭尾兩張，請重新開始。",
+		shootConsecutiveNoCards: "頭尾連號且牌量不足，請重新開始。",
+		shootAutoRedeal: "頭尾連號不能玩，已自動重發 {count} 次。",
+		shootNewPair: "已發新頭尾牌，請做選擇。",
+		surrenderHalf: "投降輸一半",
+		surrenderMessage: "投降輸一半：喝半杯，已換一組頭尾牌。",
+		shootDeckEmpty: "牌堆已空，請重新發牌。",
+		shootTiePenalty2: "撞柱了 罰兩倍",
+		shootTiePenalty3: "撞柱了 罰三倍",
+		shootWin: "恭喜過關！頭尾 {left}{sep}{right}，中間翻到 {middle}。",
+		shootLose: "猜錯了！頭尾 {left}{sep}{right}，中間翻到 {middle}，請喝酒。",
+		shootTie: "撞柱了！頭尾 {left}{sep}{right}，中間翻到 {middle}，{penalty}。",
+		leftCard: "左牌",
+		rightCard: "右牌",
+		nextRound: "下一輪發牌",
+		redeal: "重新發牌",
+		play: "玩",
+		surrender: "投降",
+		high: "大",
+		low: "小",
+		on: "ON",
+		off: "OFF",
+		comingSoon: "（即將推出）",
+		gameNames: {
+			dragon: "酒宮格",
+			shoot: "射龍門",
+			"kings-cup": "King's Cup",
+			"horse-race": "挑選賽馬",
+			dice: "骰子派對",
+			"coming-soon-2": "真心話炸彈"
+		}
+	},
+	en: {
+		languageLabel: "Language",
+		title: "Drinking Game App",
+		eyebrow: "Party Game",
+		h1: "Drinking Game",
+		subtitle: "Party Game Collection",
+		homeTitle: "Choose Game",
+		modeLabel: "Game Mode",
+		placeholderGame: "Please choose a game",
+		descTitle: "Game Description",
+		enterGame: "Enter Game",
+		settings: "Game Settings",
+		closeSettings: "Close Settings",
+		backHome: "Home",
+		restart: "Restart",
+		settingsTitle: "Game Settings",
+		deckLabel: "Deck Count",
+		gridLabel: "Grid Size",
+		diceLabel: "Dice Count",
+		modeTextLabel: "Mode",
+		hideLockedLabel: "Show Locked Piles",
+		applyAndStart: "Apply & Start",
+		waiting: "Waiting for player action...",
+		unavailableExtra: "This mode is not available yet. Please choose another game.",
+		diceRule: "Rule: Tap dice to keep. Use 'Roll Dice' to reroll remaining dice, and 'Remove Kept' to remove selected dice.",
+		rollDice: "Roll Dice",
+		removeKept: "Remove Kept",
+		diceStats: "Dice Stats",
+		totalPoints: "Total",
+		faceCol: "Face",
+		countCol: "Count",
+		removeCol: "Remove",
+		removeBtn: "Remove",
+		statsPending: "Rolling... stats will update after it finishes",
+		diceUnit: "dice",
+		noDicePool: "No dice left. Press Restart to build a new pool.",
+		noRemainingReroll: "No remaining dice to reroll.",
+		rerolling: "Rerolling... ({count} dice left, {cycles} cycles)",
+		removeKeptHint: "Select dice first (kept state) to remove.",
+		needKeepOne: "At least 1 die must remain on the board.",
+		removedKept: "Removed {count} dice.",
+		noValueToRemove: "No {value}-face dice to remove.",
+		removedValueAll: "Removed {count} dice of face {value}. No dice left. Press Restart to rebuild.",
+		removedValue: "Removed {count} dice of face {value}.",
+		diceOverview: "Total Dice: {all} | Rerollable: {remain} | Kept: {kept}",
+		cardsOverview: "Deck Remaining: {remain} cards ({decks} deck(s))",
+		dragonPile: "Pile {index}",
+		dragonCount: "Cards: {count}",
+		baseCard: "Base",
+		yourCard: "Your Card",
+		dragonBig: "High",
+		dragonSmall: "Low",
+		dragonNeedMoreDeck: "Not enough cards for a {size}x{size} grid. Add more decks.",
+		dragonStart: "Game started. Pick a pile and choose High or Low.",
+		dragonPickPileFirst: "Pick a pile first.",
+		dragonPileUnavailable: "This pile is unavailable. Choose another one.",
+		dragonDeckEmpty: "Deck is empty. Round over.",
+		dragonWin: "Correct! Base {base}, drawn {drawn}. No drink.",
+		dragonTie: "Tie! Base {base}, drawn {drawn}. Drink {drinks} cups (double) and lock this pile.",
+		dragonLose: "Wrong! Base {base}, drawn {drawn}. Drink {drinks} cups and lock this pile.",
+		dragonAllLocked: "All piles are locked. Round over. Press Restart to play again.",
+		shootNeedDeck: "Not enough cards to start. Add more decks.",
+		shootStart: "Shoot starts. Choose Play/Surrender or High/Low first.",
+		shootNoPair: "Not enough cards to deal left/right pair. Press Restart.",
+		shootConsecutiveNoCards: "Consecutive pair with insufficient cards. Press Restart.",
+		shootAutoRedeal: "Consecutive pair skipped. Auto-redealt {count} time(s).",
+		shootNewPair: "New left/right pair dealt. Make your choice.",
+		surrenderHalf: "Surrender: Half Penalty",
+		surrenderMessage: "Surrender: drink half and deal a new left/right pair.",
+		shootDeckEmpty: "Deck is empty. Redeal required.",
+		shootTiePenalty2: "Tie: Double Penalty",
+		shootTiePenalty3: "Tie: Triple Penalty",
+		shootWin: "Cleared! Left/Right {left}{sep}{right}, middle {middle}.",
+		shootLose: "Wrong guess! Left/Right {left}{sep}{right}, middle {middle}. Drink.",
+		shootTie: "Tie! Left/Right {left}{sep}{right}, middle {middle}, {penalty}.",
+		leftCard: "Left",
+		rightCard: "Right",
+		nextRound: "Deal Next Round",
+		redeal: "Redeal",
+		play: "Play",
+		surrender: "Surrender",
+		high: "High",
+		low: "Low",
+		on: "ON",
+		off: "OFF",
+		comingSoon: "(Coming Soon)",
+		gameNames: {
+			dragon: "Dragon Grid",
+			shoot: "Shoot the Gate",
+			"kings-cup": "King's Cup",
+			"horse-race": "Horse Race",
+			dice: "Dice Party",
+			"coming-soon-2": "Truth Bomb"
+		}
+	}
+};
+
 const state = {
 	game: "dragon",
 	deckCount: 1,
 	gridSize: 3,
+	diceCount: 6,
 	hideLockedPiles: true,
 	pendingHideLockedPile: null,
 	selectedPile: null,
@@ -119,6 +367,7 @@ const state = {
 		horses: {},
 		trackCards: [],
 		revealedTrackCards: [],
+		newlyRevealedGates: [],
 		gatesResolved: [],
 		drawPile: [],
 		lastFlip: null,
@@ -126,10 +375,19 @@ const state = {
 		winnerSuit: null,
 		introPending: false,
 		introTimer: null
-	}
+	},
+	dice: {
+		values: [],
+		kept: [],
+		rolling: false,
+		rollTimer: null
+	},
+	language: "zh-Hant"
 };
 
 const HORSE_ORDER = ["H", "D", "S", "C"];
+const DICE_ROLL_CYCLES = 5;
+const DICE_ROLL_INTERVAL_MS = 170;
 
 const KINGS_RULES = {
 	A: "瀑布 Waterfall：所有人同時開始喝酒，你不能停直到前一位停下來。",
@@ -165,32 +423,155 @@ const KINGS_CARD_ANIM_LABEL = {
 
 enterGameBtn.addEventListener("click", enterSelectedGame);
 applySettingsBtn.addEventListener("click", applyGameSettingsAndStart);
-restartBtn.addEventListener("click", initCurrentGame);
+restartBtn.addEventListener("click", handleRestartClick);
 backHomeBtn.addEventListener("click", goHome);
 gameSelect.addEventListener("change", handleGameSelectionPreview);
 hideLockedToggle.addEventListener("change", handleHideLockedToggleChange);
 toggleSettingsBtn.addEventListener("click", toggleGameSettingsPanel);
+if (languageSelect) {
+	languageSelect.addEventListener("change", handleLanguageChange);
+}
 
 initializeHome();
 
 function initializeHome() {
-	handleGameSelectionPreview();
+	applyLanguage();
 	goHome();
+}
+
+function isEnglish() {
+	return state.language === "en";
+}
+
+function langPack() {
+	return isEnglish() ? I18N.en : I18N.zh;
+}
+
+function t(key) {
+	return langPack()[key];
+}
+
+function tf(key, vars = {}) {
+	let text = t(key) || "";
+	Object.keys(vars).forEach((name) => {
+		text = text.replaceAll(`{${name}}`, String(vars[name]));
+	});
+	return text;
+}
+
+function handleLanguageChange() {
+	state.language = languageSelect && languageSelect.value === "en" ? "en" : "zh-Hant";
+	applyLanguage();
+	if (!homeSection.classList.contains("hidden")) {
+		handleGameSelectionPreview();
+	}
+	if (!gameSection.classList.contains("hidden")) {
+		const config = getGameConfig(state.game);
+		configureGamePage(config);
+		buildGameSettingControls(config, true);
+		renderDeckInfo();
+		renderCurrentGameSurface();
+	}
+}
+
+function applyLanguage() {
+	document.title = t("title");
+	const eyebrow = document.querySelector(".eyebrow");
+	const mainTitle = document.querySelector(".hero h1");
+	const subtitle = document.querySelector(".hero .subtitle");
+	const homeTitle = document.querySelector("#homeSection h2");
+	const gameModeLabel = document.querySelector("#homeSection .field span");
+	const settingsTitle = document.querySelector("#gameSettingsPanel h3");
+	const applyBtn = document.getElementById("applySettingsBtn");
+	const modeLabel = modeText ? modeText.closest("label")?.querySelector("span") : null;
+	const langLabel = document.querySelector(".lang-switch label");
+
+	if (eyebrow) eyebrow.textContent = t("eyebrow");
+	if (languageSelect) languageSelect.value = state.language;
+	if (langLabel) langLabel.textContent = t("languageLabel");
+	if (mainTitle) mainTitle.textContent = t("h1");
+	if (subtitle) subtitle.textContent = t("subtitle");
+	if (homeTitle) homeTitle.textContent = t("homeTitle");
+	if (gameModeLabel) gameModeLabel.textContent = t("modeLabel");
+	if (setupDescTitle) setupDescTitle.textContent = t("descTitle");
+	if (enterGameBtn) enterGameBtn.textContent = t("enterGame");
+	if (settingsTitle) settingsTitle.textContent = t("settingsTitle");
+	if (applyBtn) applyBtn.textContent = t("applyAndStart");
+	if (deckCountField) deckCountField.querySelector("span").textContent = t("deckLabel");
+	if (gridSizeField) gridSizeField.querySelector("span").textContent = t("gridLabel");
+	if (diceCountField) diceCountField.querySelector("span").textContent = t("diceLabel");
+	if (hideLockedField) hideLockedField.querySelector("span").textContent = t("hideLockedLabel");
+	if (modeLabel) modeLabel.textContent = t("modeTextLabel");
+	if (backHomeBtn) {
+		backHomeBtn.querySelector(".btn-label").textContent = t("backHome");
+		backHomeBtn.setAttribute("aria-label", t("backHome"));
+		backHomeBtn.setAttribute("title", t("backHome"));
+	}
+	if (restartBtn) {
+		restartBtn.querySelector(".btn-label").textContent = t("restart");
+		restartBtn.setAttribute("aria-label", t("restart"));
+		restartBtn.setAttribute("title", t("restart"));
+	}
+	if (toggleSettingsBtn && !toggleSettingsBtn.classList.contains("open")) {
+		toggleSettingsBtn.querySelector(".btn-label").textContent = t("settings");
+		toggleSettingsBtn.setAttribute("aria-label", t("settings"));
+		toggleSettingsBtn.setAttribute("title", t("settings"));
+	}
+	if (hideLockedStatus) hideLockedStatus.textContent = hideLockedToggle.checked ? t("on") : t("off");
+	if (resultText && (resultText.textContent.trim() === "" || resultText.textContent === I18N.zh.waiting || resultText.textContent === I18N.en.waiting)) {
+		setResult(t("waiting"), "");
+	}
+	refreshGameSelectLabels();
+}
+
+function refreshGameSelectLabels() {
+	if (!gameSelect) return;
+	Array.from(gameSelect.options).forEach((option) => {
+		if (option.value === "") {
+			option.textContent = t("placeholderGame");
+			return;
+		}
+		const name = t("gameNames")[option.value] || option.textContent;
+		if (option.value === "coming-soon-2") {
+			option.textContent = `${name} ${t("comingSoon")}`;
+		} else {
+			option.textContent = name;
+		}
+	});
+}
+
+function renderCurrentGameSurface() {
+	if (state.game === "dragon") renderDragonGrid();
+	if (state.game === "shoot") renderShootBoard();
+	if (state.game === "kings-cup") renderKingsCupBoard();
+	if (state.game === "horse-race") renderHorseRaceBoard();
+	if (state.game === "dice") renderDiceBoard();
 }
 
 function handleGameSelectionPreview() {
 	const gameId = gameSelect.value;
+	if (!gameId) {
+		setupHint.textContent = "";
+		setupHint.classList.add("hidden");
+		if (setupDescTitle) setupDescTitle.classList.add("hidden");
+		enterGameBtn.disabled = true;
+		return;
+	}
+
 	const config = getGameConfig(gameId);
 	setupHint.textContent = config.homeDescription || config.hint;
+	setupHint.classList.remove("hidden");
+	if (setupDescTitle) setupDescTitle.classList.remove("hidden");
 	enterGameBtn.disabled = !config.available;
 }
 
 function enterSelectedGame() {
 	const gameId = gameSelect.value;
+	if (!gameId) return;
 	const config = getGameConfig(gameId);
 
 	if (!config.available) {
-		setupHint.textContent = `${config.homeDescription || config.displayName}\n\n此模式尚未開放，請先選其他遊戲。`;
+		setupHint.textContent = `${config.homeDescription || config.displayName}\n\n${t("unavailableExtra")}`;
 		return;
 	}
 
@@ -209,10 +590,15 @@ function enterSelectedGame() {
 }
 
 function goHome() {
+	clearDiceRollTimer();
+	if (gameSelect) {
+		gameSelect.value = "";
+	}
+	handleGameSelectionPreview();
 	homeSection.classList.remove("hidden");
 	gameSection.classList.add("hidden");
 	setGameSettingsVisibility(false);
-	setResult("等待玩家操作...", "");
+	setResult(t("waiting"), "");
 }
 
 function configureGamePage(config) {
@@ -222,14 +608,27 @@ function configureGamePage(config) {
 	if (modeText) modeText.value = config.modeText;
 }
 
+function handleRestartClick() {
+	if (state.game === "dice") {
+		initDiceGame({ playSound: true });
+		return;
+	}
+	initCurrentGame();
+}
+
 function buildGameSettingControls(config, preserveSelection) {
-	syncSelectOptions(
-		deckCountSelect,
-		config.deckOptions,
-		(value) => String(value),
-		(value) => String(value),
-		preserveSelection ? String(state.deckCount) : null
-	);
+	if (state.game === "dice") {
+		deckCountField.classList.add("hidden");
+	} else {
+		deckCountField.classList.remove("hidden");
+		syncSelectOptions(
+			deckCountSelect,
+			config.deckOptions,
+			(value) => String(value),
+			(value) => String(value),
+			preserveSelection ? String(state.deckCount) : null
+		);
+	}
 
 	if (config.gridSizeOptions.length > 0) {
 		gridSizeField.classList.remove("hidden");
@@ -243,6 +642,20 @@ function buildGameSettingControls(config, preserveSelection) {
 	} else {
 		gridSizeField.classList.add("hidden");
 		gridSizeSelect.innerHTML = "";
+	}
+
+	if (config.diceCountOptions && config.diceCountOptions.length > 0) {
+		diceCountField.classList.remove("hidden");
+		syncSelectOptions(
+			diceCountSelect,
+			config.diceCountOptions,
+			(value) => String(value),
+			(value) => String(value),
+			preserveSelection ? String(state.diceCount) : null
+		);
+	} else {
+		diceCountField.classList.add("hidden");
+		diceCountSelect.innerHTML = "";
 	}
 
 	if (config.supportsHideLockedOption) {
@@ -263,6 +676,9 @@ function applyGameSettingsAndStart() {
 	const config = getGameConfig(state.game);
 	state.deckCount = Number(deckCountSelect.value) || config.deckOptions[0] || 1;
 	state.gridSize = config.gridSizeOptions.length > 0 ? Number(gridSizeSelect.value) || config.gridSizeOptions[0] : 3;
+	state.diceCount = config.diceCountOptions && config.diceCountOptions.length > 0
+		? Number(diceCountSelect.value) || config.diceCountOptions[0]
+		: state.diceCount;
 	state.hideLockedPiles = config.supportsHideLockedOption ? Boolean(hideLockedToggle.checked) : true;
 	initCurrentGame();
 	setGameSettingsVisibility(false);
@@ -277,8 +693,16 @@ function setGameSettingsVisibility(show) {
 	if (!gameSettingsPanel || !toggleSettingsBtn) return;
 
 	gameSettingsPanel.classList.toggle("hidden", !show);
+	toggleSettingsBtn.classList.toggle("open", show);
 	toggleSettingsBtn.setAttribute("aria-expanded", show ? "true" : "false");
-	toggleSettingsBtn.textContent = show ? "✕ 關閉設定" : "⚙ 遊戲設定";
+	const iconEl = toggleSettingsBtn.querySelector(".btn-icon");
+	const labelEl = toggleSettingsBtn.querySelector(".btn-label");
+	const label = show ? t("closeSettings") : t("settings");
+	if (iconEl) iconEl.textContent = show ? "✕" : "⚙";
+	if (labelEl) labelEl.textContent = label;
+	toggleSettingsBtn.setAttribute("aria-label", label);
+	toggleSettingsBtn.setAttribute("title", label);
+	toggleSettingsBtn.setAttribute("data-label", label);
 }
 
 function handleHideLockedToggleChange() {
@@ -295,7 +719,7 @@ function handleHideLockedToggleChange() {
 
 function updateHideLockedStatusLabel() {
 	if (!hideLockedStatus) return;
-	hideLockedStatus.textContent = hideLockedToggle.checked ? "ON" : "OFF";
+	hideLockedStatus.textContent = hideLockedToggle.checked ? t("on") : t("off");
 }
 
 function initCurrentGame() {
@@ -314,11 +738,25 @@ function initCurrentGame() {
 		return;
 	}
 
+	if (state.game === "dice") {
+		initDiceGame();
+		return;
+	}
+
 	initDragonGame();
 }
 
 function getGameConfig(gameId) {
-	return GAME_CONFIG[gameId] || GAME_CONFIG.dragon;
+	const base = GAME_CONFIG[gameId] || GAME_CONFIG.dragon;
+	if (!isEnglish()) return base;
+	const enCopy = GAME_CONFIG_EN[gameId] || GAME_CONFIG_EN.dragon;
+	return {
+		...base,
+		displayName: enCopy.displayName || base.displayName,
+		homeDescription: enCopy.homeDescription || base.homeDescription,
+		hint: enCopy.hint || base.hint,
+		modeText: enCopy.modeText || base.modeText
+	};
 }
 
 function syncSelectOptions(selectEl, options, getValue, getLabel, preferredValue = null) {
@@ -353,7 +791,7 @@ function initDragonGame() {
 
 	const pileCount = state.gridSize * state.gridSize;
 	if (state.deck.length < pileCount) {
-		setResult(`牌不夠開 ${state.gridSize}x${state.gridSize} 牌堆，請增加副數。`, "lose");
+		setResult(tf("dragonNeedMoreDeck", { size: state.gridSize }), "lose");
 		return;
 	}
 
@@ -362,7 +800,7 @@ function initDragonGame() {
 		state.piles[i].cards.push(drawCard());
 	}
 
-	setResult("遊戲開始，先選一疊再猜大小。", "");
+	setResult(t("dragonStart"), "");
 	renderDragonGrid();
 	renderDeckInfo();
 }
@@ -389,7 +827,7 @@ function renderDragonGrid() {
 		const topCard = pile.cards[pile.cards.length - 1];
 
 		const title = document.createElement("div");
-		title.innerHTML = `<strong>牌堆 ${index + 1}</strong><div>目前張數: ${pile.cards.length}</div>`;
+		title.innerHTML = `<strong>${tf("dragonPile", { index: index + 1 })}</strong><div>${tf("dragonCount", { count: pile.cards.length })}</div>`;
 
 		const card = document.createElement("div");
 		card.className = "card-back";
@@ -408,7 +846,7 @@ function renderDragonGrid() {
 
 			const baseCol = document.createElement("div");
 			baseCol.className = "pile-compare-col";
-			baseCol.innerHTML = `<div class="pile-compare-label">基準牌</div>`;
+			baseCol.innerHTML = `<div class="pile-compare-label">${t("baseCard")}</div>`;
 
 			const baseSlot = document.createElement("div");
 			baseSlot.className = "pile-compare-slot";
@@ -421,7 +859,7 @@ function renderDragonGrid() {
 
 			const drawnCol = document.createElement("div");
 			drawnCol.className = "pile-compare-col";
-			drawnCol.innerHTML = `<div class="pile-compare-label">你的牌</div>`;
+			drawnCol.innerHTML = `<div class="pile-compare-label">${t("yourCard")}</div>`;
 
 			const drawnSlot = document.createElement("div");
 			drawnSlot.className = "pile-compare-slot";
@@ -441,7 +879,7 @@ function renderDragonGrid() {
 			const higherBtn = document.createElement("button");
 			higherBtn.type = "button";
 			higherBtn.className = "btn btn-ghost pile-action-btn";
-			higherBtn.textContent = "比它大";
+			higherBtn.textContent = t("dragonBig");
 			higherBtn.addEventListener("click", (event) => {
 				event.stopPropagation();
 				makeDragonGuess("higher", index);
@@ -450,7 +888,7 @@ function renderDragonGrid() {
 			const lowerBtn = document.createElement("button");
 			lowerBtn.type = "button";
 			lowerBtn.className = "btn btn-ghost pile-action-btn";
-			lowerBtn.textContent = "比它小";
+			lowerBtn.textContent = t("dragonSmall");
 			lowerBtn.addEventListener("click", (event) => {
 				event.stopPropagation();
 				makeDragonGuess("lower", index);
@@ -487,18 +925,18 @@ function makeDragonGuess(direction, pileIndex = state.selectedPile) {
 	}
 
 	if (state.selectedPile === null) {
-		setResult("請先選一疊牌。", "");
+		setResult(t("dragonPickPileFirst"), "");
 		return;
 	}
 
 	const pile = state.piles[state.selectedPile];
 	if (!pile || pile.locked) {
-		setResult("這疊牌不能再猜，請換一疊。", "");
+		setResult(t("dragonPileUnavailable"), "");
 		return;
 	}
 
 	if (state.deck.length === 0) {
-		setResult("牌堆已空，本局結束。", "");
+		setResult(t("dragonDeckEmpty"), "");
 		return;
 	}
 
@@ -525,26 +963,26 @@ function makeDragonGuess(direction, pileIndex = state.selectedPile) {
 		state.pendingHideLockedPile = null;
 		pile.revealed = true;
 		showOutcomeAnimation("win", "恭喜過關");
-		setResult(`猜對！基準牌 ${formatCard(baseCard)}，翻到 ${formatCard(drawnCard)}。你不用喝。`, "win");
+		setResult(tf("dragonWin", { base: formatCard(baseCard), drawn: formatCard(drawnCard) }), "win");
 	} else if (resultType === "tie") {
 		pile.locked = true;
 		state.pendingHideLockedPile = state.lastComparedPile;
 		state.selectedPile = null;
 		showOutcomeAnimation("tie", "撞柱了 罰兩倍");
-		setResult(`撞柱！基準牌 ${formatCard(baseCard)}，翻到 ${formatCard(drawnCard)}。喝 ${drinks} 杯（加倍）並封鎖這疊。`, "tie");
+		setResult(tf("dragonTie", { base: formatCard(baseCard), drawn: formatCard(drawnCard), drinks }), "tie");
 	} else {
 		pile.locked = true;
 		state.pendingHideLockedPile = state.lastComparedPile;
 		state.selectedPile = null;
 		showOutcomeAnimation("lose", "猜錯了 懲罰");
-		setResult(`猜錯！基準牌 ${formatCard(baseCard)}，翻到 ${formatCard(drawnCard)}。喝 ${drinks} 杯並封鎖這疊。`, "lose");
+		setResult(tf("dragonLose", { base: formatCard(baseCard), drawn: formatCard(drawnCard), drinks }), "lose");
 	}
 
 	renderDeckInfo();
 	renderDragonGrid();
 
 	if (allPilesLocked()) {
-		setResult("所有牌堆都封鎖了，本局結束。按『重新發牌』可再來一局。", "");
+		setResult(t("dragonAllLocked"), "");
 	}
 }
 
@@ -566,11 +1004,11 @@ function initShootGame() {
 	shuffle(state.deck);
 
 	if (state.deck.length < 2) {
-		setResult("牌不夠開局，請增加副數。", "lose");
+		setResult(t("shootNeedDeck"), "lose");
 		return;
 	}
 
-	dealShootPair("射龍門開始，請先選擇『玩 / PASS』或『比大 / 比小』。", true);
+	dealShootPair(t("shootStart"), true);
 }
 
 function initKingsCupGame() {
@@ -766,6 +1204,7 @@ function initHorseRaceGame() {
 	state.horseRace.horses = horses;
 	state.horseRace.trackCards = trackCards;
 	state.horseRace.revealedTrackCards = Array(7).fill(null);
+	state.horseRace.newlyRevealedGates = [];
 	state.horseRace.gatesResolved = Array(7).fill(false);
 	state.horseRace.drawPile = remaining;
 	state.horseRace.lastFlip = null;
@@ -909,6 +1348,7 @@ function drawHorseRaceCard() {
 		state.horseRace.introPending = false;
 		window.clearTimeout(state.horseRace.introTimer);
 	}
+	state.horseRace.newlyRevealedGates = [];
 
 	const card = state.horseRace.drawPile.pop();
 	if (!card) {
@@ -921,6 +1361,7 @@ function drawHorseRaceCard() {
 	state.horseRace.lastFlip = card;
 	const horse = state.horseRace.horses[card.suit];
 	const events = [`翻到 ${formatCard(card)}`];
+	let trapInfo = null;
 
 	if (horse) {
 		horse.position += 1;
@@ -938,6 +1379,7 @@ function drawHorseRaceCard() {
 		if (!crossed) break;
 
 		state.horseRace.gatesResolved[gateIndex] = true;
+		state.horseRace.newlyRevealedGates.push(gateIndex);
 		const gateCard = state.horseRace.trackCards[gateIndex];
 		state.horseRace.revealedTrackCards[gateIndex] = gateCard;
 
@@ -945,6 +1387,7 @@ function drawHorseRaceCard() {
 		if (setbackHorse) {
 			setbackHorse.position = Math.max(0, setbackHorse.position - 1);
 			events.push(`路障 ${gateIndex + 1} 翻到 ${formatCard(gateCard)}，${suitSymbol(gateCard.suit)}K 倒退 1 格`);
+			trapInfo = { card: gateCard, suit: suitSymbol(gateCard.suit) };
 		}
 	}
 
@@ -958,6 +1401,11 @@ function drawHorseRaceCard() {
 		state.horseRace.winnerSuit = winnerSuit;
 		events.push(`${suitSymbol(winnerSuit)}K 衝線奪冠`);
 		showOutcomeAnimation("win", `${suitSymbol(winnerSuit)}K 冠軍`);
+	} else if (trapInfo) {
+		showOutcomeAnimation("lose", "踩到陷阱", {
+			card: trapInfo.card,
+			detail: `${trapInfo.suit}K 退後一步`
+		});
 	}
 
 	setResult(`${events.join("，")}。`, winnerSuit ? "win" : "");
@@ -976,7 +1424,7 @@ function dealShootPair(message, withAnimation) {
 		state.shoot.middleCard = null;
 		state.shoot.roundResolved = true;
 		renderShootBoard();
-		setResult("牌不足以再發頭尾兩張，請重新開始。", "");
+		setResult(t("shootNoPair"), "");
 		renderDeckInfo();
 		return;
 	}
@@ -1002,7 +1450,7 @@ function dealShootPair(message, withAnimation) {
 		state.shoot.middleCard = null;
 		state.shoot.roundResolved = true;
 		renderShootBoard();
-		setResult("頭尾連號且牌量不足，請重新開始。", "");
+		setResult(t("shootConsecutiveNoCards"), "");
 		renderDeckInfo();
 		return;
 	}
@@ -1017,7 +1465,7 @@ function dealShootPair(message, withAnimation) {
 	renderDeckInfo();
 
 	if (skippedConsecutiveCount > 0) {
-		setResult(`頭尾連號不能玩，已自動重發 ${skippedConsecutiveCount} 次。`, "");
+		setResult(tf("shootAutoRedeal", { count: skippedConsecutiveCount }), "");
 		return;
 	}
 
@@ -1033,7 +1481,7 @@ function renderShootBoard(withAnimation = false) {
 
 	const leftWrap = document.createElement("div");
 	leftWrap.className = "shoot-slot";
-	leftWrap.innerHTML = `<p class="shoot-label">左牌</p>`;
+	leftWrap.innerHTML = `<p class="shoot-label">${t("leftCard")}</p>`;
 	if (leftCard) {
 		const card = createCardFront(leftCard);
 		if (withAnimation) card.classList.add("deal-pop");
@@ -1066,25 +1514,25 @@ function renderShootBoard(withAnimation = false) {
 		const nextBtn = document.createElement("button");
 		nextBtn.type = "button";
 		nextBtn.className = "btn btn-primary";
-		nextBtn.textContent = "下一輪發牌";
+		nextBtn.textContent = t("nextRound");
 		nextBtn.disabled = state.deck.length < 2;
 		nextBtn.addEventListener("click", () => {
-			dealShootPair("已發新頭尾牌，請做選擇。", true);
+			dealShootPair(t("shootNewPair"), true);
 		});
 		actionWrap.appendChild(nextBtn);
 	} else if (notEnoughCards) {
 		const redealBtn = document.createElement("button");
 		redealBtn.type = "button";
 		redealBtn.className = "btn btn-primary";
-		redealBtn.textContent = "重新發牌";
+		redealBtn.textContent = t("redeal");
 		redealBtn.addEventListener("click", () => initShootGame());
 		actionWrap.appendChild(redealBtn);
 	} else if (choiceType === "size") {
-		actionWrap.appendChild(createShootActionButton("比大", () => resolveShootAction("higher")));
-		actionWrap.appendChild(createShootActionButton("比小", () => resolveShootAction("lower")));
+		actionWrap.appendChild(createShootActionButton(t("high"), () => resolveShootAction("higher")));
+		actionWrap.appendChild(createShootActionButton(t("low"), () => resolveShootAction("lower")));
 	} else {
-		actionWrap.appendChild(createShootActionButton("玩", () => resolveShootAction("play"), true));
-		actionWrap.appendChild(createShootActionButton("PASS", () => resolveShootAction("pass")));
+		actionWrap.appendChild(createShootActionButton(t("play"), () => resolveShootAction("play"), true));
+		actionWrap.appendChild(createShootActionButton(t("surrender"), () => resolveShootAction("pass")));
 	}
 
 	centerWrap.appendChild(centerCardWrap);
@@ -1092,7 +1540,7 @@ function renderShootBoard(withAnimation = false) {
 
 	const rightWrap = document.createElement("div");
 	rightWrap.className = "shoot-slot";
-	rightWrap.innerHTML = `<p class="shoot-label">右牌</p>`;
+	rightWrap.innerHTML = `<p class="shoot-label">${t("rightCard")}</p>`;
 	if (rightCard) {
 		const card = createCardFront(rightCard);
 		if (withAnimation) card.classList.add("deal-pop");
@@ -1116,13 +1564,13 @@ function createShootActionButton(text, onClick, primary = false) {
 
 function resolveShootAction(action) {
 	if (action === "pass") {
-		showOutcomeAnimation("lose", "投降輸一半");
-		dealShootPair("投降輸一半：喝半杯，已換一組頭尾牌。", true);
+		showOutcomeAnimation("lose", t("surrenderHalf"));
+		dealShootPair(t("surrenderMessage"), true);
 		return;
 	}
 
 	if (state.deck.length === 0) {
-		setResult("牌堆已空，請重新發牌。", "");
+		setResult(t("shootDeckEmpty"), "");
 		state.shoot.roundResolved = true;
 		renderShootBoard();
 		return;
@@ -1135,21 +1583,21 @@ function resolveShootAction(action) {
 
 	let outcome = "lose";
 	let message = "";
-	let tieFxText = "撞柱了 罰兩倍";
+	let tieFxText = t("shootTiePenalty2");
 
 	if (state.shoot.choiceType === "size") {
 		if (middle.value === left.value) {
 			outcome = "tie";
-			tieFxText = "撞柱了 罰三倍";
-			message = `撞柱了！頭尾 ${formatCard(left)}，中間翻到 ${formatCard(middle)}，罰三倍。`;
+			tieFxText = t("shootTiePenalty3");
+			message = tf("shootTie", { left: formatCard(left), right: "", sep: "", middle: formatCard(middle), penalty: isEnglish() ? "triple penalty" : "罰三倍" });
 		} else {
 			const guessedRight = action === "higher" ? middle.value > left.value : middle.value < left.value;
 			if (guessedRight) {
 				outcome = "win";
-				message = `恭喜過關！頭尾 ${formatCard(left)}，中間翻到 ${formatCard(middle)}。`;
+				message = tf("shootWin", { left: formatCard(left), right: "", sep: "", middle: formatCard(middle) });
 			} else {
 				outcome = "lose";
-				message = `猜錯了！頭尾 ${formatCard(left)}，中間翻到 ${formatCard(middle)}，請喝酒。`;
+				message = tf("shootLose", { left: formatCard(left), right: "", sep: "", middle: formatCard(middle) });
 			}
 		}
 	} else {
@@ -1158,13 +1606,13 @@ function resolveShootAction(action) {
 
 		if (middle.value === left.value || middle.value === right.value) {
 			outcome = "tie";
-			message = `撞柱了！頭尾 ${formatCard(left)} / ${formatCard(right)}，中間翻到 ${formatCard(middle)}，罰兩倍。`;
+			message = tf("shootTie", { left: formatCard(left), right: formatCard(right), sep: " / ", middle: formatCard(middle), penalty: isEnglish() ? "double penalty" : "罰兩倍" });
 		} else if (middle.value > low && middle.value < high) {
 			outcome = "win";
-			message = `恭喜過關！頭尾 ${formatCard(left)} / ${formatCard(right)}，中間翻到 ${formatCard(middle)}。`;
+			message = tf("shootWin", { left: formatCard(left), right: formatCard(right), sep: " / ", middle: formatCard(middle) });
 		} else {
 			outcome = "lose";
-			message = `猜錯了！頭尾 ${formatCard(left)} / ${formatCard(right)}，中間翻到 ${formatCard(middle)}，請喝酒。`;
+			message = tf("shootLose", { left: formatCard(left), right: formatCard(right), sep: " / ", middle: formatCard(middle) });
 		}
 	}
 
@@ -1220,6 +1668,338 @@ function drawCard() {
 	return state.deck.pop();
 }
 
+function getDiceRollSoundDuration() {
+	return Math.max(0.35, (DICE_ROLL_CYCLES * DICE_ROLL_INTERVAL_MS) / 1000 + 0.05);
+}
+
+function playDiceShakeSound(durationSec = 0.28) {
+	const AudioCtx = window.AudioContext || window.webkitAudioContext;
+	if (!AudioCtx) return;
+
+	const ctx = new AudioCtx();
+	const duration = durationSec;
+	const bufferSize = Math.floor(ctx.sampleRate * duration);
+	const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+	const data = buffer.getChannelData(0);
+	for (let i = 0; i < bufferSize; i += 1) {
+		data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+	}
+
+	const src = ctx.createBufferSource();
+	const filter = ctx.createBiquadFilter();
+	const gain = ctx.createGain();
+
+	filter.type = "bandpass";
+	filter.frequency.value = 1300;
+	filter.Q.value = 1.1;
+
+	gain.gain.setValueAtTime(0.001, ctx.currentTime);
+	gain.gain.exponentialRampToValueAtTime(0.32, ctx.currentTime + 0.03);
+	gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+	src.buffer = buffer;
+	src.connect(filter);
+	filter.connect(gain);
+	gain.connect(ctx.destination);
+	src.start();
+	src.stop(ctx.currentTime + duration);
+	src.onended = () => ctx.close();
+}
+
+function initDiceGame(options = {}) {
+	state.piles = [];
+	state.selectedPile = null;
+	state.lastComparedPile = null;
+	state.lastCompare = null;
+	state.clearOnNextOtherPileClick = false;
+	clearDiceRollTimer();
+	gridEl.classList.remove("shoot-board", "kings-board", "horse-board");
+	gridEl.classList.add("dice-board");
+
+	const count = Math.max(1, Math.min(30, Number(state.diceCount) || 6));
+	state.dice.kept = Array.from({ length: count }, () => false);
+	state.dice.rolling = true;
+	state.dice.values = createRandomDiceValues(count);
+	renderDiceBoard();
+	renderDeckInfo();
+
+	ruleText.textContent = t("diceRule");
+	setResult(tf("rerolling", { count, cycles: DICE_ROLL_CYCLES }), "");
+	if (options.playSound) {
+		playDiceShakeSound(getDiceRollSoundDuration());
+	}
+
+	let cycles = 0;
+	state.dice.rollTimer = window.setInterval(() => {
+		cycles += 1;
+		rerollDiceByIndexes(getRemainingDiceIndexes());
+		renderDiceBoard();
+		renderDeckInfo();
+
+		if (cycles >= DICE_ROLL_CYCLES) {
+			clearDiceRollTimer();
+			state.dice.rolling = false;
+			renderDiceBoard();
+			renderDeckInfo();
+			setResult(formatDiceResultText(), "");
+		}
+	}, DICE_ROLL_INTERVAL_MS);
+}
+
+function handleRollDiceClick() {
+	if (state.game !== "dice") return;
+	if (state.dice.rolling) return;
+	if (state.dice.values.length === 0) {
+		setResult(t("noDicePool"), "");
+		return;
+	}
+
+	const remainingIndexes = getRemainingDiceIndexes();
+	if (remainingIndexes.length === 0) {
+		setResult(t("noRemainingReroll"), "");
+		return;
+	}
+
+	state.dice.rolling = true;
+	setResult(tf("rerolling", { count: remainingIndexes.length, cycles: DICE_ROLL_CYCLES }), "");
+	playDiceShakeSound(getDiceRollSoundDuration());
+
+	let cycles = 0;
+	state.dice.rollTimer = window.setInterval(() => {
+		cycles += 1;
+		rerollDiceByIndexes(remainingIndexes);
+		renderDiceBoard();
+		renderDeckInfo();
+
+		if (cycles >= DICE_ROLL_CYCLES) {
+			clearDiceRollTimer();
+			state.dice.rolling = false;
+			renderDiceBoard();
+			renderDeckInfo();
+			setResult(formatDiceResultText(), "");
+		}
+	}, DICE_ROLL_INTERVAL_MS);
+}
+
+function handleRemoveDiceClick() {
+	if (state.game !== "dice") return;
+	if (state.dice.rolling) return;
+
+	const removeIndexes = [];
+	state.dice.kept.forEach((isKept, index) => {
+		if (isKept) removeIndexes.push(index);
+	});
+
+	if (removeIndexes.length === 0) {
+		setResult(t("removeKeptHint"), "");
+		return;
+	}
+
+	const nextValues = [];
+	const nextKept = [];
+	state.dice.values.forEach((value, index) => {
+		if (!state.dice.kept[index]) {
+			nextValues.push(value);
+			nextKept.push(false);
+		}
+	});
+
+	if (nextValues.length === 0) {
+		setResult(t("needKeepOne"), "");
+		return;
+	}
+
+	state.dice.values = nextValues;
+	state.dice.kept = nextKept;
+	renderDiceBoard();
+	renderDeckInfo();
+	setResult(`${tf("removedKept", { count: removeIndexes.length })}${formatDiceResultText()}`, "");
+}
+
+function handleRemoveDiceByValue(targetValue) {
+	if (state.game !== "dice") return;
+	if (state.dice.rolling) return;
+
+	const removeCount = state.dice.values.filter((value) => value === targetValue).length;
+	if (removeCount === 0) {
+		setResult(tf("noValueToRemove", { value: targetValue }), "");
+		return;
+	}
+
+	const nextValues = [];
+	const nextKept = [];
+	state.dice.values.forEach((value, index) => {
+		if (value !== targetValue) {
+			nextValues.push(value);
+			nextKept.push(state.dice.kept[index]);
+		}
+	});
+
+	state.dice.values = nextValues;
+	state.dice.kept = nextKept;
+	renderDiceBoard();
+	renderDeckInfo();
+	if (state.dice.values.length === 0) {
+		setResult(tf("removedValueAll", { value: targetValue, count: removeCount }), "");
+		return;
+	}
+	setResult(`${tf("removedValue", { value: targetValue, count: removeCount })}${formatDiceResultText()}`, "");
+}
+
+function renderDiceBoard() {
+	gridEl.innerHTML = "";
+	const area = document.createElement("div");
+	area.className = "dice-area";
+
+	const controls = document.createElement("div");
+	controls.className = "dice-controls";
+
+	const rollBtn = document.createElement("button");
+	rollBtn.className = "btn dice-inline-btn";
+	rollBtn.textContent = t("rollDice");
+	rollBtn.disabled = state.dice.rolling || state.dice.values.length === 0;
+	rollBtn.addEventListener("click", handleRollDiceClick);
+
+	const removeBtn = document.createElement("button");
+	removeBtn.className = "btn dice-inline-btn";
+	removeBtn.textContent = t("removeKept");
+	removeBtn.disabled = state.dice.rolling;
+	removeBtn.addEventListener("click", handleRemoveDiceClick);
+
+	controls.appendChild(rollBtn);
+	controls.appendChild(removeBtn);
+	controls.appendChild(createDiceStatsPanel());
+	area.appendChild(controls);
+
+	const board = document.createElement("div");
+	board.className = "dice-layout";
+
+	state.dice.values.forEach((value, index) => {
+		const die = document.createElement("div");
+		die.className = "die-face";
+		if (state.dice.kept[index]) {
+			die.classList.add("kept");
+		}
+		die.innerHTML = `<div class="die-value">${dieSymbol(value)}</div><div class="die-index">#${index + 1}</div>`;
+		die.addEventListener("click", () => toggleKeepDie(index));
+		board.appendChild(die);
+	});
+
+	area.appendChild(board);
+	gridEl.appendChild(area);
+}
+
+function dieSymbol(value) {
+	const symbols = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+	return symbols[value - 1] || "?";
+}
+
+function createRandomDiceValues(count) {
+	return Array.from({ length: count }, () => randomInt(1, 6));
+}
+
+function rerollDiceByIndexes(indexes) {
+	indexes.forEach((index) => {
+		state.dice.values[index] = randomInt(1, 6);
+	});
+}
+
+function getRemainingDiceIndexes() {
+	const indexes = [];
+	for (let i = 0; i < state.dice.values.length; i += 1) {
+		if (!state.dice.kept[i]) indexes.push(i);
+	}
+	return indexes;
+}
+
+function toggleKeepDie(index) {
+	if (state.game !== "dice" || state.dice.rolling) return;
+	state.dice.kept[index] = !state.dice.kept[index];
+	renderDiceBoard();
+	renderDeckInfo();
+	setResult(formatDiceResultText(), "");
+}
+
+function formatDiceResultText() {
+	return "";
+}
+
+function createDiceStatsPanel() {
+	const panel = document.createElement("div");
+	panel.className = "dice-stats";
+
+	const title = document.createElement("div");
+	title.className = "dice-stats-title";
+	title.textContent = `${t("diceStats")} | ${t("totalPoints")} ${state.dice.values.reduce((a, b) => a + b, 0)}`;
+	panel.appendChild(title);
+
+	if (state.dice.rolling) {
+		const pending = document.createElement("div");
+		pending.className = "dice-stats-pending";
+		pending.textContent = t("statsPending");
+		panel.appendChild(pending);
+		return panel;
+	}
+
+	const table = document.createElement("table");
+	table.className = "dice-stats-table";
+
+	const thead = document.createElement("thead");
+	thead.innerHTML = `<tr><th>${t("faceCol")}</th><th>${t("countCol")}</th><th>${t("removeCol")}</th></tr>`;
+	table.appendChild(thead);
+
+	const tbody = document.createElement("tbody");
+	const counts = getDiceCounts();
+
+	counts.forEach((count, index) => {
+		const row = document.createElement("tr");
+		if (count === 0) row.classList.add("is-zero");
+		const countText = `${count} ${t("diceUnit")}`;
+
+		const faceCell = document.createElement("td");
+		faceCell.textContent = `${index + 1}`;
+
+		const countCell = document.createElement("td");
+		countCell.textContent = countText;
+
+		const actionCell = document.createElement("td");
+		const removeBtn = document.createElement("button");
+		removeBtn.className = "btn dice-row-remove-btn";
+		removeBtn.textContent = t("removeBtn");
+		removeBtn.disabled = state.dice.rolling || count === 0;
+		removeBtn.addEventListener("click", () => handleRemoveDiceByValue(index + 1));
+		actionCell.appendChild(removeBtn);
+
+		row.appendChild(faceCell);
+		row.appendChild(countCell);
+		row.appendChild(actionCell);
+		tbody.appendChild(row);
+	});
+
+	table.appendChild(tbody);
+	panel.appendChild(table);
+	return panel;
+}
+
+function getDiceCounts() {
+	const counts = Array.from({ length: 6 }, () => 0);
+	state.dice.values.forEach((value) => {
+		counts[value - 1] += 1;
+	});
+	return counts;
+}
+
+function randomInt(min, max) {
+	return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function clearDiceRollTimer() {
+	if (state.dice.rollTimer) {
+		window.clearInterval(state.dice.rollTimer);
+		state.dice.rollTimer = null;
+	}
+}
+
 function setResult(text, type) {
 	resultText.textContent = text;
 	resultText.className = "";
@@ -1227,7 +2007,16 @@ function setResult(text, type) {
 }
 
 function renderDeckInfo() {
-	deckRemainText.textContent = `牌堆剩餘：${state.deck.length} 張（使用 ${state.deckCount} 副牌）`;
+	if (state.game === "dice") {
+		const remaining = getRemainingDiceIndexes().length;
+		deckRemainText.textContent = tf("diceOverview", {
+			all: state.dice.values.length,
+			remain: remaining,
+			kept: state.dice.values.length - remaining
+		});
+		return;
+	}
+	deckRemainText.textContent = tf("cardsOverview", { remain: state.deck.length, decks: state.deckCount });
 }
 
 function formatCard(card) {
@@ -1266,7 +2055,7 @@ function createCardFront(card) {
 	return cardEl;
 }
 
-function showOutcomeAnimation(type, customText = "") {
+function showOutcomeAnimation(type, customText = "", options = null) {
 	if (!outcomeFx || !outcomeFxText) return;
 
 	const textByType = {
@@ -1276,6 +2065,24 @@ function showOutcomeAnimation(type, customText = "") {
 	};
 
 	outcomeFxText.textContent = customText || textByType[type] || "結果";
+
+	outcomeFx.querySelectorAll(".fx-extra").forEach((node) => node.remove());
+	if (options && (options.card || options.detail)) {
+		const extra = document.createElement("div");
+		extra.className = "fx-extra";
+		if (options.card) {
+			const card = createCardFront(options.card);
+			card.classList.add("fx-card");
+			extra.appendChild(card);
+		}
+		if (options.detail) {
+			const detail = document.createElement("div");
+			detail.className = "fx-detail";
+			detail.textContent = options.detail;
+			extra.appendChild(detail);
+		}
+		outcomeFx.appendChild(extra);
+	}
 
 	outcomeFx.classList.remove("hidden", "fx-win", "fx-lose", "fx-tie");
 	outcomeFxText.classList.remove("fx-win-text", "fx-lose-text", "fx-tie-text");
@@ -1301,8 +2108,9 @@ function showOutcomeAnimation(type, customText = "") {
 		outcomeFx.classList.remove("fx-win", "fx-lose", "fx-tie");
 		outcomeFxText.classList.remove("fx-win-text", "fx-lose-text", "fx-tie-text");
 		outcomeFxText.textContent = "";
+		outcomeFx.querySelectorAll(".fx-extra").forEach((node) => node.remove());
 		outcomeFx.querySelectorAll(".fx-particle").forEach((node) => node.remove());
-	}, 1200);
+	}, 1500);
 }
 
 function spawnPartyBurst(type) {

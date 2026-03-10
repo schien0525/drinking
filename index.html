@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>喝酒遊戲 App - 派對撲克牌</title>
+  <title>喝酒遊戲 App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;800&family=Klee+One:wght@600&display=swap" rel="stylesheet" />
@@ -18,9 +18,16 @@
 
   <main class="app">
     <header class="hero">
-      <p class="eyebrow">Party Card Game</p>
-      <h1>撲克牌喝酒遊戲</h1>
-      <p class="subtitle">酒宮格 + 射龍門 + King's Cup + 挑選賽馬</p>
+      <div class="lang-switch">
+        <label for="languageSelect">Language</label>
+        <select id="languageSelect">
+          <option value="zh-Hant" selected>繁體中文</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <p class="eyebrow">Party Game</p>
+      <h1>喝酒遊戲</h1>
+      <p class="subtitle">派對遊戲合集</p>
     </header>
 
     <section id="homeSection" class="panel setup-panel">
@@ -29,10 +36,12 @@
         <label class="field">
           <span>遊戲模式</span>
           <select id="gameSelect">
-            <option value="dragon" selected>酒宮格</option>
+            <option value="" selected>請選擇遊戲</option>
+            <option value="dragon">酒宮格</option>
             <option value="shoot">射龍門</option>
             <option value="kings-cup">King's Cup</option>
             <option value="horse-race">挑選賽馬</option>
+            <option value="dice">骰子派對</option>
             <option value="coming-soon-2">真心話炸彈（即將推出）</option>
           </select>
         </label>
@@ -49,9 +58,18 @@
           <p id="ruleText" class="rule-text game-rule-inline"></p>
         </div>
         <div class="game-top-actions">
-          <button id="toggleSettingsBtn" class="btn btn-ghost settings-toggle-btn" aria-expanded="false">⚙ 遊戲設定</button>
-          <button id="backHomeBtn" class="btn">回首頁</button>
-          <button id="restartBtn" class="btn">重新開始</button>
+          <button id="toggleSettingsBtn" class="btn btn-ghost settings-toggle-btn icon-top-btn" aria-expanded="false" aria-label="遊戲設定" title="遊戲設定" data-label="遊戲設定">
+            <span class="btn-icon" aria-hidden="true">⚙</span>
+            <span class="btn-label">遊戲設定</span>
+          </button>
+          <button id="backHomeBtn" class="btn icon-top-btn" aria-label="回首頁" title="回首頁" data-label="回首頁">
+            <span class="btn-icon" aria-hidden="true">⌂</span>
+            <span class="btn-label">回首頁</span>
+          </button>
+          <button id="restartBtn" class="btn icon-top-btn" aria-label="重新開始" title="重新開始" data-label="重新開始">
+            <span class="btn-icon" aria-hidden="true">↺</span>
+            <span class="btn-label">重新開始</span>
+          </button>
         </div>
       </div>
 
@@ -66,6 +84,11 @@
           <label id="gridSizeField" class="field">
             <span>牌堆尺寸</span>
             <select id="gridSizeSelect"></select>
+          </label>
+
+          <label id="diceCountField" class="field">
+            <span>骰子數量</span>
+            <select id="diceCountSelect"></select>
           </label>
 
           <label class="field">
